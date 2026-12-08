@@ -29,7 +29,7 @@ real websites from a real machine (see below).
 | | Status |
 | --- | --- |
 | Code | Complete for v0.1 |
-| Tests | 240 passing, 5 files |
+| Tests | 240 passing, 5 files (re-run 2026-12-08 on vitest 5) |
 | CI | GitHub Actions, Node 20 + 22 — first observed green run on PR #4 (2026-10-31) |
 | Deployment | **None.** Not on Vercel or anywhere else |
 | Public demo URL | **Does not exist** — README has a deploy button but no live link |
@@ -140,6 +140,16 @@ Guard code is `lib/net/url-guard.ts`; tests are table-driven in
 | Site Planner page uses the repo's Next.js/React pattern with a plain-CSS module, no GSAP | Consistency with the other tools and no new runtime dependency. Penny's general preference is vanilla HTML/CSS/JS + GSAP, but on 2026-10-31 she chose to keep this repo's tools in Next.js for consistency. Don't port tool pages to vanilla |
 
 ---
+
+**Security headers (2026-12-08):** `next.config.ts` sets only headers that
+cannot break a tool: `frame-ancestors 'self'`, `object-src 'none'`,
+`base-uri`/`form-action 'self'`, nosniff, referrer and permissions policy. No
+`script-src`/`connect-src`/`frame-src`, because the theme script is inline, the
+Site Planner calls api.anthropic.com from the browser and the Responsive Tester
+frames arbitrary sites. A full CSP would need nonces. **Not verified:** the
+headers were checked with curl against `next start`; the tools were not
+re-driven in a browser after this change. The MCP server on zod 4 was
+smoke-tested over stdio (tools/list, one valid and one invalid call) only.
 
 ## Known limitations — stated honestly, not bugs to "fix"
 
@@ -288,6 +298,7 @@ CI runs all four on Node 20 and 22.
 | `b522d24` | `WDT_DISABLE_URL_FETCH` so a public deployment can close the endpoint |
 | 2026-09-01 | MCP server in `mcp/`; real-site fetch verified from a real machine |
 | 2026-10-31 | Site Planner tool, `/api/notion/cases`, four planner MCP tools |
+| 2026-12-08 | Security pass: next 16.5.1, vitest 5, MCP zod 4 (0 `npm audit` findings in both); baseline security headers in `next.config.ts`; CI actions pinned to SHAs; `.github/dependabot.yml` |
 
 Bugs the tests and browser runs caught, worth remembering because they were all
 silent failures:
